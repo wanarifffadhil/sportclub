@@ -290,7 +290,7 @@
         <div class="big" aria-hidden="true" id="doneIcon">🏓</div>
         <h2 id="doneTitle">See you on court!</h2>
         <p id="doneText">Your RSVP has been recorded.</p>
-        <div id="luckyBox" hidden><p style="margin:10px 0 0">Your lucky draw number</p><div class="lucky" id="luckyText"></div><p style="font-size:13px">Screenshot this. You need it on the night.</p></div>
+        <div id="luckyBox" hidden><p style="margin:10px 0 0">Your lucky draw number</p><div class="lucky" id="luckyText"></div><p id="luckyNote" style="font-size:13px" hidden>Someone already had the number you scratched, so this is your new one.</p><p style="font-size:13px">Screenshot this. You need it on the night.</p></div>
         <div class="summary" id="summary"></div>
         <button type="button" class="link" id="again">Edit or submit another RSVP</button>
       </section>
@@ -386,18 +386,22 @@ form.addEventListener('submit', async (e) => {
   if (bad) return fail(bad[0], bad[1]);
   if (d.attending === 'Yes') { pending = d; newCode(); show('scratch'); return; }
   btn.disabled = true; btn.textContent = 'Sending…';
-  const ok = await send(d);
+  const res = await send(d);
   btn.disabled = false; setBtn();
-  if (ok) done(d); else fail('Could not send. Check your connection and try again.');
+  if (res) done(d); else fail(SEND_FAIL);
 });
 
+const SEND_FAIL = 'Your RSVP was not confirmed. Check your connection and try again.';
+// Returns the sheet's reply ({ ok: true, luckyNumber }) once the row is saved, or null if it was not confirmed.
+// text/plain keeps this a "simple" request, so the browser sends no CORS preflight (Apps Script cannot answer one)
+// and can still read the JSON reply.
 async function send(d) {
   d.submittedAt = new Date().toISOString();
   try {
-    // text/plain + no-cors avoids the CORS preflight that Apps Script does not answer
-    await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) });
-    return true;
-  } catch (x) { return false; }
+    const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) });
+    const j = await r.json();
+    return j && j.ok ? j : null;
+  } catch (x) { return null; }
 }
 
 function fail(msg, focusId) {
@@ -473,10 +477,14 @@ sendBtn.addEventListener('click', async () => {
   if (!pending || !revealed) return;
   pending.luckyNumber = lucky;
   sendBtn.disabled = true; rerollBtn.disabled = true; sendBtn.textContent = 'Sending…';
-  const ok = await send(pending);
+  const res = await send(pending);
   sendBtn.textContent = 'Send my RSVP';
-  if (ok) done(pending);
-  else { err2.textContent = 'Could not send. Check your connection and try again.'; sendBtn.disabled = false; rerollBtn.disabled = false; }
+  if (res) {
+    // the sheet swaps the number if someone already has it
+    if (res.luckyNumber && res.luckyNumber !== pending.luckyNumber) { pending.luckyNumber = res.luckyNumber; pending.reassigned = true; }
+    done(pending);
+  }
+  else { err2.textContent = SEND_FAIL; sendBtn.disabled = false; rerollBtn.disabled = false; }
 });
 
 function done(d) {
@@ -488,6 +496,7 @@ function done(d) {
     : 'We will miss you. Change your mind? Submit again before the deadline.';
   document.getElementById('luckyBox').hidden = !yes;
   document.getElementById('luckyText').textContent = d.luckyNumber || '';
+  document.getElementById('luckyNote').hidden = !d.reassigned;
   const s = document.getElementById('summary');
   s.textContent = '';
   const rows = [['Name', d.name], ['Company', d.company], ['Joining', d.attending]];
