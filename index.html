@@ -176,12 +176,12 @@
               <label class="opt"><input type="radio" name="attending" value="No"><span>Can't make it</span></label>
             </div>
             <div class="choices" style="margin-top:8px">
-              <label class="opt"><input type="radio" name="attending" value="Tea time only"><span>Food only, not playing<small>Option 1: office tea time. Option 2: supper at TMIYC, 10:30 PM. No early release, no lucky draw.</small></span></label>
+              <label class="opt"><input type="radio" name="attending" value="Tea time only"><span>Tea time only, not playing<small>Food at office tea time, only if Option 1 is approved. No early release, no lucky draw.</small></span></label>
             </div>
           </fieldset>
 
           <div id="goingOnly" class="goingOnly" hidden>
-            <div class="note" id="teaNote" hidden style="background:#fff6c2;color:#4a3b00"><span>Where you get your food depends on the approved schedule. <b>Option 1:</b> at office tea time, then back to work. <b>Option 2:</b> come to TMIYC for supper at 10:30 PM. Early release is for players only.</span></div>
+            <div class="note" id="teaNote" hidden style="background:#fff6c2;color:#4a3b00"><span>Tea time only happens if <b>Option 1</b> is approved: you get your food at tea time, then return to work. If <b>Option 2</b> is approved, there is no tea time and your food order is cancelled. Early release is for players only.</span></div>
             <fieldset id="schedBox">
               <legend class="qlabel">Vote for the schedule <span class="req">*</span></legend>
               <div class="choices">
@@ -500,11 +500,11 @@ sendBtn.addEventListener('click', async () => {
 
 function done(d) {
   const yes = d.attending === 'Yes', tea = d.attending === 'Tea time only';
-  document.getElementById('doneIcon').textContent = yes ? '🏓' : (tea ? '🍗' : '👋');
-  document.getElementById('doneTitle').textContent = yes ? 'See you on court!' : (tea ? 'Your food is booked!' : 'Thanks for letting us know');
+  document.getElementById('doneIcon').textContent = yes ? '🏓' : (tea ? '☕' : '👋');
+  document.getElementById('doneTitle').textContent = yes ? 'See you on court!' : (tea ? 'See you at tea time!' : 'Thanks for letting us know');
   document.getElementById('doneText').textContent = yes
     ? 'Your RSVP is in. Arrive by 7:45 PM at TMIYC, Pasir Gudang.'
-    : tea ? 'Option 1: collect it at office tea time. Option 2: supper at TMIYC, 10:30 PM. We will confirm which before the event. Early release is for players only.'
+    : tea ? 'Your food is booked for office tea time if Option 1 is approved. If Option 2 is approved, there is no tea time and your order is cancelled. Early release is for players only.'
     : 'We will miss you. Change your mind? Submit again before the deadline.';
   document.getElementById('luckyBox').hidden = !yes;
   document.getElementById('luckyText').textContent = d.luckyNumber || '';
