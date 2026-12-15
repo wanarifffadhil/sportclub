@@ -14,6 +14,7 @@
     --yellow:#f7d83a; --ink:#141a4a; --muted:#5b5f86; --white:#fff; --danger:#c0322b;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none !important} /* .note etc. set display, which would otherwise beat the hidden attribute */
   html,body{margin:0}
   body{
     font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--ink);
@@ -171,13 +172,17 @@
           <fieldset>
             <legend class="qlabel">Are you joining? <span class="req">*</span></legend>
             <div class="choices two">
-              <label class="opt"><input type="radio" name="attending" value="Yes" required><span>I'm in!</span></label>
+              <label class="opt"><input type="radio" name="attending" value="Yes" required><span>I'm in!<small>Play + food + lucky draw</small></span></label>
               <label class="opt"><input type="radio" name="attending" value="No"><span>Can't make it</span></label>
+            </div>
+            <div class="choices" style="margin-top:8px">
+              <label class="opt"><input type="radio" name="attending" value="Tea time only"><span>Tea time only, not playing<small>Food at office tea time (Option 1 only). No early release, no lucky draw.</small></span></label>
             </div>
           </fieldset>
 
           <div id="goingOnly" class="goingOnly" hidden>
-            <fieldset>
+            <div class="note" id="teaNote" hidden style="background:#fff6c2;color:#4a3b00"><span>Tea time only happens if <b>Option 1</b> is approved. You'll get the food at tea time, then return to work. Early release at 4:30 PM is for players only.</span></div>
+            <fieldset id="schedBox">
               <legend class="qlabel">Vote for the schedule <span class="req">*</span></legend>
               <div class="choices">
                 <label class="opt sched"><input type="radio" name="schedule" value="Option 1"><span>
@@ -187,8 +192,8 @@
                     <li><time>4:30 PM</time>Early release</li>
                     <li><time>7:45 PM</time>Arrival and registration at TMIYC</li>
                     <li><time>8:00 PM</time>Briefing and warm-up (teams already set)</li>
-                    <li><time>8:15 – 10:50 PM</time>Social doubles, 15-minute rotation (no supper)</li>
-                    <li><time>10:50 – 11:00 PM</time>Group photo and courts cleared</li>
+                    <li><time>8:15 – 10:45 PM</time>Social doubles, 15-minute rotation (no supper)</li>
+                    <li><time>10:45 – 11:00 PM</time>Lucky draw, group photo and courts cleared</li>
                   </ol>
                 </span></label>
                 <label class="opt sched"><input type="radio" name="schedule" value="Option 2"><span>
@@ -198,8 +203,8 @@
                     <li><time>7:45 PM</time>Arrival and registration at TMIYC</li>
                     <li><time>8:00 PM</time>Briefing, warm-up and team pairing</li>
                     <li><time>8:30 – 10:30 PM</time>Social doubles, 15-minute rotation</li>
-                    <li><time>10:30 – 10:50 PM</time>Supper with the food below</li>
-                    <li><time>10:50 – 11:00 PM</time>Group photo and courts cleared</li>
+                    <li><time>10:30 – 10:45 PM</time>Supper with the food below</li>
+                    <li><time>10:45 – 11:00 PM</time>Lucky draw, group photo and courts cleared</li>
                   </ol>
                 </span></label>
               </div>
@@ -246,7 +251,7 @@
               <div class="note"><img src="data:image/jpeg;base64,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" alt="" style="height:52px;width:auto;flex:none;border-radius:6px"><span>Plus a <b>250ml Spritzer</b> mineral water for everyone.</span></div>
             </fieldset>
 
-            <fieldset>
+            <fieldset id="paddleBox">
               <legend class="qlabel">Bringing your own paddle? <span class="req">*</span></legend>
               <div class="choices two">
                 <label class="opt"><input type="radio" name="paddle" value="Yes"><span>Yes, I have one</span></label>
@@ -254,7 +259,7 @@
               </div>
             </fieldset>
 
-            <fieldset>
+            <fieldset id="levelBox">
               <legend class="qlabel">Your level</legend>
               <div class="choices">
                 <label class="opt"><input type="radio" name="level" value="First time"><span>First time</span></label>
@@ -325,7 +330,12 @@ const btn = document.getElementById('submitBtn');
 const val = (n) => (form.elements[n] && form.elements[n].value || '').trim();
 
 form.addEventListener('change', (e) => {
-  if (e.target.name === 'attending') going.hidden = val('attending') !== 'Yes';
+  if (e.target.name === 'attending') {
+    const a = val('attending'), tea = a === 'Tea time only';
+    going.hidden = !(a === 'Yes' || tea);
+    ['schedBox', 'paddleBox', 'levelBox'].forEach((id) => { document.getElementById(id).hidden = tea; });
+    document.getElementById('teaNote').hidden = !tea;
+  }
   if (e.target.name === 'side') document.getElementById('flavourBox').hidden = val('side').indexOf('Siopan') !== 0;
   err.textContent = '';
 });
@@ -345,14 +355,15 @@ let lucky = '';
 
 function collect() {
   const yes = val('attending') === 'Yes';
+  const eats = yes || val('attending') === 'Tea time only';
   return {
     name: val('name'), company: val('company'), department: val('department'),
     attending: val('attending'),
-    schedule: yes ? val('schedule') : '',
-    tenders: yes ? val('tenders') : '',
-    side: yes ? val('side') : '',
-    flavour: yes && val('side').indexOf('Siopan') === 0 ? val('flavour') : '',
-    drink: yes ? val('drink') : '',
+    schedule: yes ? val('schedule') : (eats ? 'Option 1 (tea time only)' : ''),
+    tenders: eats ? val('tenders') : '',
+    side: eats ? val('side') : '',
+    flavour: eats && val('side').indexOf('Siopan') === 0 ? val('flavour') : '',
+    drink: eats ? val('drink') : '',
     paddle: yes ? val('paddle') : '',
     level: yes ? val('level') : '',
     luckyNumber: ''
@@ -363,13 +374,13 @@ function check(d) {
   if (!d.name) return ['Please enter your short name.', 'name'];
   if (!d.company) return ['Please choose your company.'];
   if (!d.attending) return ['Let us know if you are joining.'];
-  if (d.attending === 'Yes') {
-    if (!d.schedule) return ['Vote for Option 1 or Option 2.'];
+  if (d.attending === 'Yes' && !d.schedule) return ['Vote for Option 1 or Option 2.'];
+  if (d.attending === 'Yes' || d.attending === 'Tea time only') {
     if (!d.tenders) return ['Pick your chicken tenders flavour.'];
     if (!d.side) return ['Choose Siopan or Popia Bigfat.'];
     if (d.side.indexOf('Siopan') === 0 && !d.flavour) return ['Pick your Siopan flavour.'];
     if (!d.drink) return ['Choose your drink.'];
-    if (!d.paddle) return ['Tell us if you are bringing a paddle.'];
+    if (d.attending === 'Yes' && !d.paddle) return ['Tell us if you are bringing a paddle.'];
   }
   if (!ENDPOINT || ENDPOINT.indexOf('PASTE_') === 0) return ['RSVP is not connected yet. Please tell the committee.'];
   return null;
@@ -488,11 +499,12 @@ sendBtn.addEventListener('click', async () => {
 });
 
 function done(d) {
-  const yes = d.attending === 'Yes';
-  document.getElementById('doneIcon').textContent = yes ? '🏓' : '👋';
-  document.getElementById('doneTitle').textContent = yes ? 'See you on court!' : 'Thanks for letting us know';
+  const yes = d.attending === 'Yes', tea = d.attending === 'Tea time only';
+  document.getElementById('doneIcon').textContent = yes ? '🏓' : (tea ? '☕' : '👋');
+  document.getElementById('doneTitle').textContent = yes ? 'See you on court!' : (tea ? 'See you at tea time!' : 'Thanks for letting us know');
   document.getElementById('doneText').textContent = yes
     ? 'Your RSVP is in. Arrive by 7:45 PM at TMIYC, Pasir Gudang.'
+    : tea ? 'Your food is booked for tea time at the office, if Option 1 is approved. Early release is for players only.'
     : 'We will miss you. Change your mind? Submit again before the deadline.';
   document.getElementById('luckyBox').hidden = !yes;
   document.getElementById('luckyText').textContent = d.luckyNumber || '';
@@ -500,6 +512,7 @@ function done(d) {
   const s = document.getElementById('summary');
   s.textContent = '';
   const rows = [['Name', d.name], ['Company', d.company], ['Joining', d.attending]];
+  if (tea) rows.push(['Chicken tenders', d.tenders], ['Food', d.flavour ? d.side + ' – ' + d.flavour : d.side], ['Drink', d.drink + ' + Spritzer 250ml']);
   if (yes) rows.push(['Schedule vote', d.schedule], ['Chicken tenders', d.tenders], ['Food', d.flavour ? d.side + ' – ' + d.flavour : d.side], ['Drink', d.drink + ' + Spritzer 250ml'], ['Own paddle', d.paddle]);
   rows.forEach(([k, v]) => { const line = document.createElement('div'); const b = document.createElement('b'); b.textContent = k + ': '; line.appendChild(b); line.appendChild(document.createTextNode(v)); s.appendChild(line); });
   show('done');
