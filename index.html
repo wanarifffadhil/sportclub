@@ -176,17 +176,16 @@
               <label class="opt"><input type="radio" name="attending" value="No"><span>Can't make it</span></label>
             </div>
             <div class="choices" style="margin-top:8px">
-              <label class="opt"><input type="radio" name="attending" value="Tea time only"><span>Tea time only, not playing<small>Food at office tea time, only if Option 1 is approved. No early release, no lucky draw.</small></span></label>
+              <label class="opt"><input type="radio" name="attending" value="Tea time only"><span>Tea time only, not playing<small>Food at office tea time (Option 1). No early release, no lucky draw.</small></span></label>
             </div>
           </fieldset>
 
           <div id="goingOnly" class="goingOnly" hidden>
-            <div class="note" id="teaNote" hidden style="background:#fff6c2;color:#4a3b00"><span>Tea time only happens if <b>Option 1</b> is approved: you get your food at tea time, then return to work. If <b>Option 2</b> is approved, there is no tea time and your food order is cancelled. Early release is for players only.</span></div>
             <fieldset id="schedBox">
-              <legend class="qlabel">Vote for the schedule <span class="req">*</span></legend>
+              <legend class="qlabel" id="schedLegend">Vote for the schedule <span class="req">*</span></legend>
               <div class="choices">
                 <label class="opt sched"><input type="radio" name="schedule" value="Option 1"><span>
-                  <span class="st"><b>Option 1</b><span class="tag">Tea time food · release 4:30 PM</span></span>
+                  <span class="st"><b>Option 1</b><span class="tag" id="opt1Tag">Tea time food · release 4:30 PM</span></span>
                   <ol>
                     <li><time>2:30 – 4:30 PM</time>Tea time at the office with the food below, and vote for team pairing</li>
                     <li><time>4:30 PM</time>Early release</li>
@@ -329,12 +328,23 @@ const err = document.getElementById('err');
 const btn = document.getElementById('submitBtn');
 const val = (n) => (form.elements[n] && form.elements[n].value || '').trim();
 
+let autoOpt1 = false; // Option 1 was ticked for a tea-time-only answer, not by the person
 form.addEventListener('change', (e) => {
+  if (e.target.name === 'schedule') autoOpt1 = false;
   if (e.target.name === 'attending') {
     const a = val('attending'), tea = a === 'Tea time only';
     going.hidden = !(a === 'Yes' || tea);
-    ['schedBox', 'paddleBox', 'levelBox'].forEach((id) => { document.getElementById(id).hidden = tea; });
-    document.getElementById('teaNote').hidden = !tea;
+    ['paddleBox', 'levelBox'].forEach((id) => { document.getElementById(id).hidden = tea; });
+    // tea time only = Option 1: show just that schedule, already chosen
+    const opt1 = form.querySelector('input[name="schedule"][value="Option 1"]');
+    const opt2 = form.querySelector('input[name="schedule"][value="Option 2"]');
+    opt2.closest('label').hidden = tea;
+    document.getElementById('schedLegend').firstChild.textContent = tea ? 'Your schedule ' : 'Vote for the schedule ';
+    // players' part of the Option 1 timeline (early release, games) does not apply to tea time only
+    opt1.closest('label').querySelectorAll('li').forEach((li, i) => { li.hidden = tea && i > 0; });
+    document.getElementById('opt1Tag').textContent = tea ? 'Tea time food at the office' : 'Tea time food · release 4:30 PM';
+    if (tea) { opt1.checked = true; autoOpt1 = true; }
+    else if (autoOpt1) { opt1.checked = false; autoOpt1 = false; } // players must vote themselves
   }
   if (e.target.name === 'side') document.getElementById('flavourBox').hidden = val('side').indexOf('Siopan') !== 0;
   err.textContent = '';
@@ -359,7 +369,7 @@ function collect() {
   return {
     name: val('name'), company: val('company'), department: val('department'),
     attending: val('attending'),
-    schedule: yes ? val('schedule') : '', // only players vote
+    schedule: yes ? val('schedule') : (eats ? 'Option 1' : ''), // tea time only = Option 1
     tenders: eats ? val('tenders') : '',
     side: eats ? val('side') : '',
     flavour: eats && val('side').indexOf('Siopan') === 0 ? val('flavour') : '',
@@ -504,7 +514,7 @@ function done(d) {
   document.getElementById('doneTitle').textContent = yes ? 'See you on court!' : (tea ? 'See you at tea time!' : 'Thanks for letting us know');
   document.getElementById('doneText').textContent = yes
     ? 'Your RSVP is in. Arrive by 7:45 PM at TMIYC, Pasir Gudang.'
-    : tea ? 'Your food is booked for office tea time if Option 1 is approved. If Option 2 is approved, there is no tea time and your order is cancelled. Early release is for players only.'
+    : tea ? 'Your food is booked for tea time at the office (Option 1).'
     : 'We will miss you. Change your mind? Submit again before the deadline.';
   document.getElementById('luckyBox').hidden = !yes;
   document.getElementById('luckyText').textContent = d.luckyNumber || '';
