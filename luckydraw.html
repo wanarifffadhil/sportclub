@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucky Draw – Pickleball Night | MSC &amp; CTSB</title>
+<meta name="description" content="Lucky draw for the MSC &amp; CTSB Pickleball Night, 18 December 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#141a4a;--purple:#7b5cf0;--deep:#5a3ed4;--lilac:#e9e2ff;--soft:#f6f4ff;--yellow:#f7d83a;--muted:#5b5f86;--white:#fff;--grey:#9a9cb8}
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0}
+  body{font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--navy);
+    background:radial-gradient(120% 80% at 50% 0%,#2a2f86 0%,var(--navy) 55%,#0c1033 100%) fixed;min-height:100vh}
+  .wrap{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+  .top{color:#fff;text-align:center;padding:4px 0 14px}
+  .eyebrow{display:inline-block;background:var(--yellow);color:var(--navy);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:5px 12px}
+  h1{margin:10px 0 2px;font-size:clamp(26px,5vw,40px);font-weight:800;line-height:1.1}
+  h1 span{color:var(--yellow)}
+  .top p{margin:0;color:#c9c6f2;font-size:14px}
+  .card{background:var(--white);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 14px 40px rgba(0,0,0,.3)}
+
+  /* stage */
+  .stage{text-align:center;padding:22px 18px 20px}
+  .round{font-size:14px;font-weight:700;color:var(--deep);text-transform:uppercase;letter-spacing:.06em;margin:0}
+  .ticket{margin:14px auto 10px;max-width:520px;border-radius:22px;border:4px dashed var(--navy);
+    background:linear-gradient(135deg,#fff7c7,var(--yellow));padding:18px 10px}
+  .num{font-size:clamp(72px,20vw,150px);font-weight:800;letter-spacing:.06em;line-height:1;font-variant-numeric:tabular-nums}
+  .who{font-size:clamp(20px,4.5vw,30px);font-weight:700;min-height:1.4em;margin-top:6px}
+  .ticket.spin .num{opacity:.75}
+  .ticket.won{animation:pop .5s ease-out}
+  @keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+  .msg{font-size:15px;color:var(--muted);min-height:1.5em;margin:6px 0 14px}
+  .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  button{font:inherit;cursor:pointer;border-radius:14px;border:0}
+  .btn{min-height:56px;padding:0 26px;background:var(--purple);color:#fff;font-weight:800;font-size:18px;letter-spacing:.02em;box-shadow:0 8px 20px rgba(123,92,240,.35)}
+  .btn:hover{background:#6846e6}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--deep);border:2px solid var(--deep);box-shadow:none}
+  .btn.ok{background:#1f8a4c;box-shadow:none}
+  button:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+
+  /* winners */
+  h2{margin:0 0 10px;font-size:18px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  h2 small{font-size:13px;color:var(--muted);font-weight:500}
+  ol.winners{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+  ol.winners li{display:flex;align-items:center;gap:12px;background:#fff8d6;border-radius:12px;padding:10px 12px}
+  ol.winners .pos{flex:none;width:34px;height:34px;border-radius:10px;background:var(--navy);color:var(--yellow);font-weight:800;display:flex;align-items:center;justify-content:center}
+  ol.winners b{font-size:20px;letter-spacing:.05em}
+  ol.winners span{color:var(--muted)}
+  .empty{color:var(--muted);font-size:14px;margin:0}
+
+  /* pool */
+  .pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+  .chip{border-radius:12px;background:var(--soft);padding:8px 10px;text-align:center;border:2px solid transparent}
+  .chip b{display:block;font-size:20px;letter-spacing:.05em}
+  .chip span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip.win{background:#fff8d6;border-color:var(--yellow)}
+  .chip.win span::before{content:"🏆 "}
+  .chip.out{opacity:.45;text-decoration:line-through}
+  .chip.hit{border-color:var(--purple);background:#f1ecff}
+  .rules{font-size:13px;color:var(--muted);line-height:1.6;margin:12px 0 0;padding-left:18px}
+  .admin{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+  .link{flex:none;white-space:nowrap;background:none;color:#c0322b;font-weight:600;text-decoration:underline;padding:8px}
+  .foot{color:#c9c6f2;text-align:center;font-size:12px;margin-top:8px}
+  .foot a{color:#fff}
+  @media (prefers-reduced-motion:reduce){.ticket.won{animation:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <span class="eyebrow">Lucky draw</span>
+    <h1>Pickleball <span>Night</span> 2026</h1>
+    <p>Fri 18 Dec · TMIYC Pasir Gudang · 10:45 PM</p>
+  </header>
+
+  <section class="card stage" aria-live="polite">
+    <p class="round" id="round">Prize 1</p>
+    <div class="ticket" id="ticket">
+      <div class="num" id="num">? ? ? ?</div>
+      <div class="who" id="who"></div>
+    </div>
+    <p class="msg" id="msg">Tap Draw to pick a winner.</p>
+    <div class="btns">
+      <button type="button" class="btn" id="drawBtn">Draw</button>
+      <button type="button" class="btn ghost" id="rerollBtn" hidden>Not here? Reroll</button>
+      <button type="button" class="btn ok" id="nextBtn" hidden>Next prize</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span>Winners</span><small id="leftCount"></small></h2>
+    <ol class="winners" id="winners"></ol>
+    <p class="empty" id="noWinners">No winners yet.</p>
+  </section>
+
+  <section class="card">
+    <h2><span>All lucky numbers</span><small id="poolCount"></small></h2>
+    <div class="pool" id="pool"></div>
+    <ul class="rules">
+      <li>Each number can win only once.</li>
+      <li>You must be here to win. Not here when your number is called? It’s out, and we reroll.</li>
+      <li>Every draw is random, made on this screen in front of everyone.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="admin">
+      <span>Results stay on this device if the page reloads.</span>
+      <button type="button" class="link" id="resetBtn">Start over</button>
+    </div>
+  </section>
+
+  <p class="foot"><a href="scores.html">Live scores</a> · Organised by MSC &amp; CTSB Sports Club</p>
+</main>
+
+<script>
+{
+  // Lucky numbers in the draw (from the RSVP sheet, 18 Dec). L073 is left out: same person as G975.
+  const POOL = [
+    ['D230', 'Fyqa'], ['V400', 'Hanee'], ['M322', 'Isma'], ['K981', 'Hada'], ['R756', 'Yuhanis'],
+    ['D947', 'ZALIFF'], ['G975', 'Nur Fadhzillah'], ['Z840', 'Amin'], ['F927', 'Syamil'], ['U060', 'Khalis'],
+    ['B040', 'DR1'], ['N979', 'WANA'], ['F195', 'Siti'], ['E975', 'FOZU'], ['J466', 'Hassif'],
+    ['K905', 'wan'], ['S166', 'Asrol'], ['E903', 'Mira'], ['F867', 'Kamilia']
+  ];
+  const NAME = Object.fromEntries(POOL);
+  const STORE = 'pickleball-luckydraw-2026';
+
+  const $ = (id) => document.getElementById(id);
+  const ticket = $('ticket'), num = $('num'), who = $('who'), msg = $('msg');
+  const drawBtn = $('drawBtn'), rerollBtn = $('rerollBtn'), nextBtn = $('nextBtn'), resetBtn = $('resetBtn');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // state: winners in prize order, numbers ruled out, and the number on screen waiting for "present?"
+  let st = { winners: [], out: [], current: null };
+  try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && Array.isArray(s.winners)) st = s; } catch (x) {}
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch (x) {} };
+
+  const available = () => POOL.map((p) => p[0]).filter((c) => !st.winners.includes(c) && !st.out.includes(c) && c !== st.current);
+  function rnd(n) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+
+  let spinning = false;
+  function spin() {
+    const left = available();
+    if (!left.length || spinning) return;
+    spinning = true;
+    const pick = left[rnd(left.length)];          // decided once, fairly; the spin is only for show
+    st.current = pick; save();
+    drawBtn.disabled = rerollBtn.disabled = nextBtn.disabled = true;
+    who.textContent = ''; msg.textContent = 'Drawing…';
+    ticket.classList.remove('won'); ticket.classList.add('spin');
+    const all = POOL.map((p) => p[0]);
+    let t = 0, delay = 50;
+    const total = reduce ? 0 : 3000;
+    const tick = () => {
+      if (t >= total) return land(pick);
+      num.textContent = all[rnd(all.length)];
+      t += delay; delay = Math.min(260, delay * 1.08);
+      setTimeout(tick, delay);
+    };
+    tick();
+  }
+  function land(code) {
+    spinning = false;
+    ticket.classList.remove('spin'); void ticket.offsetWidth; ticket.classList.add('won');
+    num.textContent = code; who.textContent = NAME[code];
+    msg.textContent = 'Is ' + NAME[code] + ' here? Come up to collect your prize!';
+    render();
+  }
+  function confirmWinner() {
+    if (!st.current) return;
+    st.winners.push(st.current); st.current = null; save();
+    num.textContent = '? ? ? ?'; who.textContent = ''; ticket.classList.remove('won');
+    msg.textContent = 'Tap Draw for the next prize.';
+    render();
+  }
+  function reroll() {
+    if (!st.current) return;
+    st.out.push(st.current); st.current = null; save();
+    spin();
+  }
+
+  function render() {
+    const prize = st.winners.length + 1;
+    $('round').textContent = 'Prize ' + prize;
+    const left = available();
+    const showing = !!st.current && !spinning;
+    drawBtn.hidden = showing;
+    drawBtn.disabled = spinning || !left.length;
+    rerollBtn.hidden = !showing; rerollBtn.disabled = !left.length;
+    nextBtn.hidden = !showing; nextBtn.disabled = false;
+    if (showing && !left.length) msg.textContent = 'Is ' + NAME[st.current] + ' here? (This is the last number left.)';
+    if (!showing && !spinning && !left.length) msg.textContent = 'Every number has been drawn.';
+
+    const ol = $('winners'); ol.textContent = '';
+    st.winners.forEach((c, i) => {
+      const li = document.createElement('li');
+      const pos = document.createElement('span'); pos.className = 'pos'; pos.textContent = String(i + 1);
+      const b = document.createElement('b'); b.textContent = c;
+      const n = document.createElement('span'); n.textContent = NAME[c];
+      li.append(pos, b, n); ol.append(li);
+    });
+    $('noWinners').hidden = st.winners.length > 0;
+    $('leftCount').textContent = left.length + ' numbers left';
+
+    const pool = $('pool'); pool.textContent = '';
+    POOL.forEach(([c, n]) => {
+      const d = document.createElement('div');
+      d.className = 'chip' + (st.winners.includes(c) ? ' win' : st.out.includes(c) ? ' out' : c === st.current && !spinning ? ' hit' : '');
+      const b = document.createElement('b'); b.textContent = c;
+      const s = document.createElement('span'); s.textContent = n;
+      d.append(b, s); pool.append(d);
+    });
+    $('poolCount').textContent = POOL.length + ' numbers';
+  }
+
+  drawBtn.addEventListener('click', spin);
+  rerollBtn.addEventListener('click', reroll);
+  nextBtn.addEventListener('click', confirmWinner);
+
+  let armed = false, armTimer;
+  resetBtn.addEventListener('click', () => {
+    if (!armed) {
+      armed = true; resetBtn.textContent = 'Tap again to clear all results';
+      armTimer = setTimeout(() => { armed = false; resetBtn.textContent = 'Start over'; }, 4000);
+      return;
+    }
+    clearTimeout(armTimer); armed = false; resetBtn.textContent = 'Start over';
+    st = { winners: [], out: [], current: null }; save();
+    num.textContent = '? ? ? ?'; who.textContent = ''; msg.textContent = 'Tap Draw to pick a winner.';
+    render();
+  });
+
+  // a number left on screen before a reload is shown again, waiting for "here?"
+  if (st.current) { num.textContent = st.current; who.textContent = NAME[st.current]; msg.textContent = 'Is ' + NAME[st.current] + ' here? Come up to collect your prize!'; }
+  render();
+}
+</script>
+</body>
+</html>
