@@ -50,6 +50,9 @@
   ol.winners .pos{flex:none;width:34px;height:34px;border-radius:10px;background:var(--navy);color:var(--yellow);font-weight:800;display:flex;align-items:center;justify-content:center}
   ol.winners b{font-size:20px;letter-spacing:.05em}
   ol.winners span{color:var(--muted)}
+  ol.winners .fix{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  ol.winners .fix button{font-size:13px;font-weight:700;padding:6px 10px;border-radius:10px;background:#fff;color:#c0322b;border:2px solid #f0c9c6}
+  ol.winners .fix button.back{color:var(--deep);border-color:var(--lilac)}
   .empty{color:var(--muted);font-size:14px;margin:0}
 
   /* pool */
@@ -201,7 +204,20 @@
       const pos = document.createElement('span'); pos.className = 'pos'; pos.textContent = String(i + 1);
       const b = document.createElement('b'); b.textContent = c;
       const n = document.createElement('span'); n.textContent = NAME[c];
-      li.append(pos, b, n); ol.append(li);
+      // mistaken winner (wrong button tapped): take them off the list, either crossed out or back in the draw
+      const fix = document.createElement('div'); fix.className = 'fix';
+      const rm = document.createElement('button'); rm.type = 'button'; rm.textContent = 'Remove';
+      rm.setAttribute('aria-label', 'Remove ' + NAME[c] + ' from winners');
+      rm.addEventListener('click', () => {
+        fix.textContent = '';
+        const out = document.createElement('button'); out.type = 'button'; out.textContent = 'Not here: cross out';
+        out.addEventListener('click', () => { st.winners = st.winners.filter((x) => x !== c); if (!st.out.includes(c)) st.out.push(c); save(); render(); });
+        const back = document.createElement('button'); back.type = 'button'; back.className = 'back'; back.textContent = 'Back in the draw';
+        back.addEventListener('click', () => { st.winners = st.winners.filter((x) => x !== c); save(); render(); });
+        fix.append(out, back); out.focus();
+      });
+      fix.append(rm);
+      li.append(pos, b, n, fix); ol.append(li);
     });
     $('noWinners').hidden = st.winners.length > 0;
     $('leftCount').textContent = left.length + ' numbers left';
