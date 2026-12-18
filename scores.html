@@ -73,6 +73,20 @@
   .draft{background:var(--yellow);color:var(--navy);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:600;text-align:center;margin-bottom:12px}
   .foot{color:#c9c6f2;text-align:center;font-size:12px;margin-top:8px;line-height:1.6}
   .foot a{color:#fff}
+
+  .team.ph{color:var(--muted);font-weight:500;font-style:italic}
+  .badge.ph{background:var(--lilac);color:var(--navy)}
+  .stage{font-size:11px;font-weight:700;color:#fff;background:var(--purple);border-radius:999px;padding:2px 9px}
+  .stage.g2{background:#2a8fb8}
+  .stage.ko{background:var(--navy)}
+  .grp + .grp{margin-top:16px}
+  .grp h3{margin:0 0 4px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+  .grp h3 small{font-size:11px;color:var(--muted);font-weight:500}
+  tr.q td{background:#effaf3}
+  tr.q td.pos{color:var(--green)}
+  .champ{background:linear-gradient(135deg,#fff7c7,#f7d83a);border-radius:16px;padding:14px;text-align:center;margin-bottom:10px}
+  .champ b{display:block;font-size:22px;font-weight:800}
+  .rule{font-size:12px;color:var(--muted);line-height:1.5;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -80,7 +94,7 @@
   <header class="top">
     <span class="eyebrow">Live scores</span>
     <h1>Pickleball <span>Night</span> 2026</h1>
-    <p>Fri 18 Dec · TMIYC Pasir Gudang · League · 7-minute games</p>
+    <p>Fri 18 Dec · TMIYC Pasir Gudang · 2 groups + knockout · 15-minute games</p>
   </header>
 
   <div class="draft" id="draftBar">DRAFT – scores you type here are saved on this phone only.</div>
@@ -96,11 +110,16 @@
   </section>
 
   <section class="card">
-    <h2><span>League table</span><small>Wins, then point difference</small></h2>
-    <table>
-      <thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>+/-</th></tr></thead>
-      <tbody id="table"></tbody>
-    </table>
+    <h2><span>Group tables</span><small>Top 2 of each group go to the semi-finals</small></h2>
+    <div id="groups"></div>
+    <p class="rule">Ranking: wins, then point difference, then points scored. Still level? Coin toss. A game level at the whistle is a draw in the groups.</p>
+  </section>
+
+  <section class="card">
+    <h2><span>Knockout</span><small>10:15 PM onwards</small></h2>
+    <div id="champ"></div>
+    <div id="ko"></div>
+    <p class="rule">No draws in the knockout: if the score is level at the whistle, play one more point.</p>
   </section>
 
   <section class="card">
@@ -116,13 +135,13 @@
     </div>
   </section>
 
-  <p class="foot">10:45 PM · Lucky draw and group photo 🎟️<br>Organised by MSC &amp; CTSB Sports Club</p>
+  <p class="foot">10:45 PM · Prize giving, lucky draw and group photo 🏆🎟️<br>Organised by MSC &amp; CTSB Sports Club</p>
 </main>
 
 <script>
 /* ====== SETTINGS ====== */
 // Leave empty for the draft (scores are typed on this page and kept on this phone).
-// To share live scores: publish the "Scores" tab of the RSVP sheet as CSV and paste the link here.
+// To share live scores: publish the "Scores" tab of the RSVP sheet as CSV (Match, Team 1, Team 2; rows 1-16) and paste the link here.
 const SCORES_CSV_URL = '';
 const EVENT_DAY = '2026-12-18';      // Malaysia time (+08:00)
 
@@ -130,26 +149,25 @@ const TEAMS = {
   A: 'Khalis & wan',  B: 'Hada & Yuhanis', C: 'Isma & Fyqa',    D: 'Amin & DR1',
   E: 'FOZU & WANA',   F: 'Hanee & Fadh',   G: 'Syamil & Asrol', H: 'Hassif & Siti'
 };
-// League: every team plays every other team once (28 games, 7 each).
-// [match no, start time, court, team 1, team 2]. 7-minute games, 1 minute to change.
+const GROUPS = { 1: ['A', 'B', 'D', 'G'], 2: ['C', 'E', 'F', 'H'] };
+
+// [match no, start time, court, stage, team 1, team 2]
+// Knockout sides: '1-1' = Group 1 winner, '2-2' = Group 2 runner-up, 'W13' = winner of game 13, 'L13' = loser of game 13.
 const MATCHES = [
-  [1, '20:10', 'A', 'B', 'D'], [2, '20:10', 'B', 'E', 'G'],
-  [3, '20:18', 'A', 'A', 'C'], [4, '20:18', 'B', 'F', 'H'],
-  [5, '20:26', 'A', 'D', 'E'], [6, '20:26', 'B', 'B', 'G'],
-  [7, '20:34', 'A', 'A', 'F'], [8, '20:34', 'B', 'C', 'H'],
-  [9, '20:42', 'A', 'B', 'E'], [10, '20:42', 'B', 'D', 'G'],
-  [11, '20:50', 'A', 'A', 'H'], [12, '20:50', 'B', 'C', 'F'],
-  [13, '20:58', 'A', 'B', 'H'], [14, '21:06', 'A', 'A', 'E'],
-  [15, '21:14', 'A', 'C', 'D'], [16, '21:22', 'A', 'F', 'G'],
-  [17, '21:30', 'A', 'A', 'B'], [18, '21:38', 'A', 'E', 'H'],
-  [19, '21:46', 'A', 'C', 'G'], [20, '21:54', 'A', 'D', 'F'],
-  [21, '22:02', 'A', 'G', 'H'], [22, '22:02', 'B', 'C', 'E'],
-  [23, '22:10', 'A', 'A', 'D'], [24, '22:10', 'B', 'B', 'F'],
-  [25, '22:18', 'A', 'B', 'C'], [26, '22:18', 'B', 'A', 'G'],
-  [27, '22:26', 'A', 'E', 'F'], [28, '22:26', 'B', 'D', 'H']
-].map(([no, time, court, t1, t2]) => ({ no, time, court, t1, t2 }));
-const GAME_MIN = 8;   // slot length: 7 minutes play + 1 minute changeover
-const STORE = 'pickleball-scores-2026';
+  [1,  '20:15', 'A', 'G1', 'A', 'B'],   [2,  '20:15', 'B', 'G1', 'D', 'G'],
+  [3,  '20:30', 'A', 'G2', 'C', 'E'],   [4,  '20:30', 'B', 'G2', 'F', 'H'],
+  [5,  '20:45', 'A', 'G1', 'A', 'D'],   [6,  '20:45', 'B', 'G1', 'B', 'G'],
+  [7,  '21:00', 'A', 'G2', 'C', 'F'],
+  [8,  '21:15', 'A', 'G2', 'E', 'H'],
+  [9,  '21:30', 'A', 'G1', 'A', 'G'],
+  [10, '21:45', 'A', 'G1', 'B', 'D'],
+  [11, '22:00', 'A', 'G2', 'C', 'H'],   [12, '22:00', 'B', 'G2', 'E', 'F'],
+  [13, '22:15', 'A', 'SF', '1-1', '2-2'], [14, '22:15', 'B', 'SF', '2-1', '1-2'],
+  [15, '22:30', 'A', 'F',  'W13', 'W14'], [16, '22:30', 'B', '3P', 'L13', 'L14']
+].map(([no, time, court, stage, t1, t2]) => ({ no, time, court, stage, t1, t2 }));
+const STAGE_NAME = { G1: 'Group 1', G2: 'Group 2', SF: 'Semi-final', F: 'Final', '3P': '3rd place' };
+const GAME_MIN = 15;
+const STORE = 'pickleball-scores-2026-ko';
 
 /* ---------- time ---------- */
 const at = (hhmm) => new Date(EVENT_DAY + 'T' + hhmm + ':00+08:00').getTime();
@@ -158,9 +176,10 @@ function now() {
   return q && /^\d{1,2}:\d{2}$/.test(q) ? at(q.padStart(5, '0')) : Date.now();
 }
 function label(hhmm) {
-  let [h, m] = hhmm.split(':').map(Number);
+  const [h, m] = hhmm.split(':').map(Number);
   return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM');
 }
+const clockText = (t) => new Date(t).toLocaleTimeString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', hour: 'numeric', minute: '2-digit' });
 const SLOTS = [...new Set(MATCHES.map((m) => m.time))];
 
 /* ---------- scores ---------- */
@@ -174,7 +193,6 @@ function loadLocal() {
 function saveLocal() { try { localStorage.setItem(STORE, JSON.stringify(scores)); } catch (x) {} }
 
 function parseCsv(text) {
-  // rows: Match, Team 1 score, Team 2 score (header row ignored)
   const out = {};
   text.split(/\r?\n/).forEach((line) => {
     const c = line.split(',').map((v) => v.replace(/^"|"$/g, '').trim());
@@ -189,12 +207,47 @@ async function loadSheet() {
     const r = await fetch(SCORES_CSV_URL + (SCORES_CSV_URL.includes('?') ? '&' : '?') + 't=' + Date.now());
     if (!r.ok) throw new Error(r.status);
     scores = parseCsv(await r.text());
-    lastSync = new Date().toLocaleTimeString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', hour: 'numeric', minute: '2-digit' });
+    lastSync = clockText(Date.now());
   } catch (x) { lastSync = 'offline – retrying'; }
   document.getElementById('draftBar').textContent = 'Scores update from the committee every minute · last update ' + lastSync;
   render();
 }
 const has = (m) => Array.isArray(scores[m.no]) && scores[m.no].every(Number.isFinite);
+const byNo = (no) => MATCHES[no - 1];
+
+/* ---------- groups + knockout ---------- */
+function groupTable(g) {
+  const rows = GROUPS[g].map((id) => ({ id, p: 0, w: 0, d: 0, l: 0, pf: 0, pa: 0 }));
+  const by = Object.fromEntries(rows.map((r) => [r.id, r]));
+  const games = MATCHES.filter((m) => m.stage === 'G' + g);
+  games.filter(has).forEach((m) => {
+    const [a, b] = scores[m.no], x = by[m.t1], y = by[m.t2];
+    x.p++; y.p++; x.pf += a; x.pa += b; y.pf += b; y.pa += a;
+    if (a > b) { x.w++; y.l++; } else if (b > a) { y.w++; x.l++; } else { x.d++; y.d++; }
+  });
+  rows.sort((p, q) => q.w - p.w || (q.pf - q.pa) - (p.pf - p.pa) || q.pf - p.pf || p.id.localeCompare(q.id));
+  return { rows, done: games.every(has) };
+}
+// returns a team letter, or null while it is not decided yet
+function resolve(ref) {
+  if (TEAMS[ref]) return ref;
+  let m = /^([12])-([12])$/.exec(ref);
+  if (m) { const t = groupTable(m[1]); return t.done ? t.rows[m[2] - 1].id : null; }
+  m = /^([WL])(\d+)$/.exec(ref);
+  if (m) {
+    const g = byNo(+m[2]); if (!has(g)) return null;
+    const [a, b] = scores[g.no]; if (a === b) return null;
+    const t1 = resolve(g.t1), t2 = resolve(g.t2); if (!t1 || !t2) return null;
+    return (a > b) === (m[1] === 'W') ? t1 : t2;
+  }
+  return null;
+}
+function placeholder(ref) {
+  let m = /^([12])-([12])$/.exec(ref);
+  if (m) return 'Group ' + m[1] + (m[2] === '1' ? ' winner' : ' runner-up');
+  m = /^([WL])(\d+)$/.exec(ref);
+  return (m[1] === 'W' ? 'Winner' : 'Loser') + ' of game ' + m[2];
+}
 
 /* ---------- render helpers ---------- */
 function el(tag, cls, text) {
@@ -203,25 +256,28 @@ function el(tag, cls, text) {
   if (text != null) e.textContent = text;
   return e;
 }
-function teamEl(id, right, win) {
-  const t = el('div', 'team' + (right ? ' right' : '') + (win ? ' win' : ''));
-  const b = el('span', 'badge', id), n = el('span', '', TEAMS[id]);
+function teamEl(ref, right, win) {
+  const id = resolve(ref);
+  const t = el('div', 'team' + (right ? ' right' : '') + (win ? ' win' : '') + (id ? '' : ' ph'));
+  const b = el('span', 'badge' + (id ? '' : ' ph'), id || '?'), n = el('span', '', id ? TEAMS[id] : placeholder(ref));
   right ? t.append(n, b) : t.append(b, n);
   return t;
 }
 function matchEl(m) {
   const box = el('div', 'match');
   const c = el('div', 'court');
-  const cl = el('span'); cl.append('Court ', el('b', '', m.court));
-  c.append(cl, el('span', '', 'Game ' + m.no));
+  const cl = el('span'); cl.append('Court ', el('b', '', m.court), ' · Game ' + m.no);
+  const st = el('span', 'stage' + (m.stage === 'G2' ? ' g2' : m.stage[0] === 'G' ? '' : ' ko'), STAGE_NAME[m.stage]);
+  c.append(cl, st);
   const s = has(m) ? scores[m.no] : null;
   const mid = el('div', 'score' + (s || keeper ? '' : ' none'));
   if (keeper) {
     [0, 1].forEach((i) => {
       const inp = document.createElement('input');
       inp.type = 'number'; inp.inputMode = 'numeric'; inp.min = '0'; inp.max = '99';
-      inp.setAttribute('aria-label', 'Score for ' + TEAMS[i ? m.t2 : m.t1] + ', game ' + m.no);
-      inp.value = s && Number.isFinite(s[i]) ? s[i] : '';
+      inp.setAttribute('aria-label', 'Game ' + m.no + ', ' + (i ? 'right' : 'left') + ' team score');
+      const cur = scores[m.no];
+      inp.value = Array.isArray(cur) && Number.isFinite(cur[i]) ? cur[i] : '';
       inp.dataset.k = m.no + '-' + i;
       inp.addEventListener('change', () => setScore(m.no, i, inp.value));
       mid.append(inp);
@@ -237,7 +293,7 @@ function setScore(no, i, v) {
   const cur = Array.isArray(scores[no]) ? scores[no].slice() : [NaN, NaN];
   cur[i] = v === '' ? NaN : Math.max(0, Math.min(99, parseInt(v, 10)));
   if (Number.isNaN(cur[0]) && Number.isNaN(cur[1])) delete scores[no]; else scores[no] = cur;
-  saveLocal(); renderStandings();
+  saveLocal(); renderGroups(); renderKo();
   // the same game can show twice (Now/Next and Schedule): keep both boxes in step without rebuilding
   document.querySelectorAll('input[data-k="' + no + '-' + i + '"]').forEach((x) => { x.value = Number.isFinite(cur[i]) ? cur[i] : ''; });
 }
@@ -248,21 +304,20 @@ function renderNow() {
   const live = SLOTS.find((s) => t >= at(s) && t < at(s) + GAME_MIN * 60000);
   const next = SLOTS.find((s) => at(s) > t);
   const nowList = document.getElementById('nowList');
-  const card = document.getElementById('nowCard');
   nowList.textContent = '';
-  card.classList.toggle('live', !!live);
-  document.getElementById('clock').textContent =
-    new Date(t).toLocaleTimeString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', hour: 'numeric', minute: '2-digit' });
+  document.getElementById('nowCard').classList.toggle('live', !!live);
+  document.getElementById('clock').textContent = clockText(t);
   const status = document.getElementById('nowStatus');
   if (live) {
+    const ms = MATCHES.filter((m) => m.time === live);
     document.getElementById('nowTitle').textContent = 'Now playing · ' + label(live);
     const mins = Math.ceil((at(live) + GAME_MIN * 60000 - t) / 60000);
-    status.textContent = mins + ' min left' + (MATCHES.filter((m) => m.time === live).length === 1 ? ' · Court B closed until 10:00 PM' : '');
-    MATCHES.filter((m) => m.time === live).forEach((m) => nowList.append(matchEl(m)));
+    status.textContent = mins + ' min left' + (ms.length === 1 ? ' · Court B closed until 10:00 PM' : '');
+    ms.forEach((m) => nowList.append(matchEl(m)));
   } else {
     document.getElementById('nowTitle').textContent = 'Now playing';
-    status.textContent = t < at(SLOTS[0]) ? 'Briefing and warm-up from 8:00 PM. First games at 8:10 PM.'
-      : t < at('22:45') ? 'Changing courts…' : 'All games done. Lucky draw and group photo! 🎟️';
+    status.textContent = t < at(SLOTS[0]) ? 'Briefing and warm-up from 8:00 PM. First games at 8:15 PM.'
+      : t < at('22:45') ? 'Changing courts…' : 'All games done. Prize giving, lucky draw and group photo! 🏆';
   }
   const nb = document.getElementById('nextBox');
   nb.hidden = !next;
@@ -273,25 +328,34 @@ function renderNow() {
   }
 }
 
-function renderStandings() {
-  const rows = Object.keys(TEAMS).map((id) => ({ id, p: 0, w: 0, d: 0, l: 0, pf: 0, pa: 0 }));
-  const by = Object.fromEntries(rows.map((r) => [r.id, r]));
-  MATCHES.filter(has).forEach((m) => {
-    const [a, b] = scores[m.no], x = by[m.t1], y = by[m.t2];
-    x.p++; y.p++; x.pf += a; x.pa += b; y.pf += b; y.pa += a;
-    if (a > b) { x.w++; y.l++; } else if (b > a) { y.w++; x.l++; } else { x.d++; y.d++; }
+function renderGroups() {
+  const box = document.getElementById('groups'); box.textContent = '';
+  [1, 2].forEach((g) => {
+    const { rows, done } = groupTable(g);
+    const wrap = el('div', 'grp');
+    const h = el('h3', '', 'Group ' + g); h.append(el('small', '', done ? 'Final standings' : 'In progress'));
+    const table = el('table');
+    const head = el('tr'); ['#', 'Team', 'P', 'W', 'D', 'L', '+/-'].forEach((x) => head.append(el('th', '', x)));
+    const thead = el('thead'); thead.append(head);
+    const tb = el('tbody');
+    rows.forEach((r, i) => {
+      const tr = el('tr', i < 2 && rows.some((x) => x.p) ? 'q' : '');
+      const name = el('td', 'name'); name.append(teamEl(r.id));
+      const diff = r.pf - r.pa;
+      tr.append(el('td', 'pos', String(i + 1)), name, el('td', '', String(r.p)), el('td', '', String(r.w)),
+        el('td', '', String(r.d)), el('td', '', String(r.l)), el('td', 'diff', (diff > 0 ? '+' : '') + diff));
+      tb.append(tr);
+    });
+    table.append(thead, tb); wrap.append(h, table); box.append(wrap);
   });
-  rows.sort((p, q) => q.w - p.w || (q.pf - q.pa) - (p.pf - p.pa) || q.pf - p.pf || p.id.localeCompare(q.id));
-  const tb = document.getElementById('table'); tb.textContent = '';
-  const anyPlayed = rows.some((r) => r.p);
-  rows.forEach((r, i) => {
-    const tr = el('tr', anyPlayed && i === 0 ? 'lead' : '');
-    const name = el('td', 'name'); name.append(teamEl(r.id));
-    const diff = r.pf - r.pa;
-    tr.append(el('td', 'pos', String(i + 1)), name, el('td', '', String(r.p)), el('td', '', String(r.w)),
-      el('td', '', String(r.d)), el('td', '', String(r.l)), el('td', 'diff', (diff > 0 ? '+' : '') + diff));
-    tb.append(tr);
-  });
+}
+
+function renderKo() {
+  const ko = document.getElementById('ko'); ko.textContent = '';
+  MATCHES.filter((m) => !m.stage.startsWith('G')).forEach((m) => ko.append(matchEl(m)));
+  const champ = document.getElementById('champ'); champ.textContent = '';
+  const w = resolve('W15');
+  if (w) { const c = el('div', 'champ', '🏆 Champions'); c.append(el('b', '', TEAMS[w])); champ.append(c); }
 }
 
 function renderChips() {
@@ -307,7 +371,7 @@ function renderChips() {
 function renderSchedule() {
   const t = now(), box = document.getElementById('schedule'); box.textContent = '';
   SLOTS.forEach((s) => {
-    const ms = MATCHES.filter((m) => m.time === s && (!filter || m.t1 === filter || m.t2 === filter));
+    const ms = MATCHES.filter((m) => m.time === s && (!filter || [resolve(m.t1), resolve(m.t2)].includes(filter)));
     if (!ms.length) return;
     const wrap = el('div', 'slot');
     const head = el('div', 'time', label(s));
@@ -321,7 +385,7 @@ function renderSchedule() {
   });
 }
 
-function render() { renderNow(); renderStandings(); renderSchedule(); }
+function render() { renderNow(); renderGroups(); renderKo(); renderSchedule(); }
 
 /* ---------- start ---------- */
 const keeperBtn = document.getElementById('keeperBtn');
@@ -336,13 +400,13 @@ keeperBtn.addEventListener('click', () => {
 renderChips();
 if (SCORES_CSV_URL) {
   document.getElementById('keeperCard').hidden = true;
-  document.getElementById('draftBar').textContent = 'Scores update from the committee sheet every minute.';
+  document.getElementById('draftBar').textContent = 'Scores update from the committee every minute.';
   loadSheet(); setInterval(loadSheet, 60000);
 } else {
   loadLocal(); render();
 }
 setInterval(() => {
-  if (keeper) document.getElementById('clock').textContent = new Date(now()).toLocaleTimeString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', hour: 'numeric', minute: '2-digit' });
+  if (keeper) document.getElementById('clock').textContent = clockText(now());
   else render();   // do not rebuild while someone is typing scores
 }, 30000);
 </script>
