@@ -95,7 +95,7 @@
   <header class="top">
     <span class="eyebrow">Live scores</span>
     <h1>Pickleball <span>Night</span> 2026</h1>
-    <p>Fri 18 Dec · TMIYC Pasir Gudang · 2 groups + knockout · 15-minute games</p>
+    <p>Fri 18 Dec · TMIYC Pasir Gudang · 2 groups + knockout · 12-minute games</p>
   </header>
 
   <div class="draft" id="draftBar">Live schedule. Scores are shown on the scorekeeper's phone.</div>
@@ -117,7 +117,7 @@
   </section>
 
   <section class="card">
-    <h2><span>Knockout</span><small>10:15 PM onwards</small></h2>
+    <h2><span>Knockout</span><small>10:27 PM onwards</small></h2>
     <div id="champ"></div>
     <div id="ko"></div>
     <p class="rule">No draws in the knockout: if the score is level at the whistle, play on until the next point is scored. Standard scoring: only the serving team scores.</p>
@@ -136,7 +136,7 @@
     </div>
   </section>
 
-  <p class="foot">10:45 PM · Prize giving, lucky draw and group photo 🏆🎟️<br>Organised by MSC &amp; CTSB Sports Club</p>
+  <p class="foot">10:51 PM · Prize giving, lucky draw and group photo 🏆🎟️<br>Organised by MSC &amp; CTSB Sports Club</p>
 </main>
 
 <script>
@@ -148,27 +148,28 @@ const EVENT_DAY = '2026-12-18';      // Malaysia time (+08:00)
 
 const TEAMS = {
   A: 'Khalis & wan',  B: 'Hassif & Siti', C: 'Isma & Fyqa',    D: 'Amin & DR1',
-  E: 'FOZU & WANA',   F: 'Hanee & Fadh',   G: 'Syamil & Asrol', H: 'Hada & Yuhanis'
+  E: 'FOZU & WANA',   F: 'Hanee & Fadh',   G: 'Syamil & Asrol', H: 'Hada & Yuhanis',
+  I: 'Mirani & Kamilia'
 };
-const GROUPS = { 1: ['A', 'B', 'D', 'G'], 2: ['C', 'E', 'F', 'H'] };
+const GROUPS = { 1: ['A', 'B', 'D', 'G'], 2: ['C', 'E', 'F', 'H', 'I'] };
 
 // [match no, start time, court, stage, team 1, team 2]
-// Knockout sides: '1-1' = Group 1 winner, '2-2' = Group 2 runner-up, 'W13' = winner of game 13, 'L13' = loser of game 13.
+// Knockout sides: '1-1' = Group 1 winner, '2-2' = Group 2 runner-up, 'W17' = winner of game 17, 'L17' = loser of game 17.
 const MATCHES = [
-  [1,  '20:15', 'A', 'G1', 'A', 'B'],   [2,  '20:15', 'B', 'G1', 'D', 'G'],
-  [3,  '20:30', 'A', 'G2', 'C', 'E'],   [4,  '20:30', 'B', 'G2', 'F', 'H'],
-  [5,  '20:45', 'A', 'G1', 'A', 'D'],   [6,  '20:45', 'B', 'G1', 'B', 'G'],
-  [7,  '21:00', 'A', 'G2', 'C', 'F'],
-  [8,  '21:15', 'A', 'G2', 'E', 'H'],
-  [9,  '21:30', 'A', 'G1', 'A', 'G'],
-  [10, '21:45', 'A', 'G1', 'B', 'D'],
-  [11, '22:00', 'A', 'G2', 'C', 'H'],   [12, '22:00', 'B', 'G2', 'E', 'F'],
-  [13, '22:15', 'A', 'SF', '1-1', '2-2'], [14, '22:15', 'B', 'SF', '2-1', '1-2'],
-  [15, '22:30', 'A', 'F',  'W13', 'W14'], [16, '22:30', 'B', '3P', 'L13', 'L14']
+  [1, '20:15', 'A', 'G2', 'E', 'F'], [2, '20:15', 'B', 'G2', 'C', 'H'],
+  [3, '20:27', 'A', 'G1', 'A', 'G'], [4, '20:27', 'B', 'G1', 'B', 'D'],
+  [5, '20:39', 'A', 'G2', 'C', 'E'], [6, '20:39', 'B', 'G2', 'F', 'I'],
+  [7, '20:51', 'A', 'G1', 'A', 'B'], [8, '21:03', 'A', 'G2', 'H', 'I'],
+  [9, '21:15', 'A', 'G2', 'C', 'F'], [10, '21:27', 'A', 'G1', 'D', 'G'],
+  [11, '21:39', 'A', 'G2', 'E', 'I'], [12, '21:51', 'A', 'G2', 'F', 'H'],
+  [13, '22:03', 'A', 'G2', 'E', 'H'], [14, '22:03', 'B', 'G2', 'C', 'I'],
+  [15, '22:15', 'A', 'G1', 'A', 'D'], [16, '22:15', 'B', 'G1', 'B', 'G'],
+  [17, '22:27', 'A', 'SF', '1-1', '2-2'], [18, '22:27', 'B', 'SF', '2-1', '1-2'],
+  [19, '22:39', 'A', 'F',  'W17', 'W18'], [20, '22:39', 'B', '3P', 'L17', 'L18']
 ].map(([no, time, court, stage, t1, t2]) => ({ no, time, court, stage, t1, t2 }));
 const STAGE_NAME = { G1: 'Group 1', G2: 'Group 2', SF: 'Semi-final', F: 'Final', '3P': '3rd place' };
-const GAME_MIN = 15;
-const STORE = 'pickleball-scores-2026-ko';
+const GAME_MIN = 12;   // 11 minutes play + 1 minute to change
+const STORE = 'pickleball-scores-2026-ko20';
 
 /* ---------- time ---------- */
 const at = (hhmm) => new Date(EVENT_DAY + 'T' + hhmm + ':00+08:00').getTime();
@@ -322,7 +323,7 @@ function renderNow() {
   } else {
     document.getElementById('nowTitle').textContent = 'Now playing';
     status.textContent = t < at(SLOTS[0]) ? 'Briefing and warm-up from 8:00 PM. First games at 8:15 PM.'
-      : t < at('22:45') ? 'Changing courts…' : 'All games done. Prize giving, lucky draw and group photo! 🏆';
+      : t < at('22:51') ? 'Changing courts…' : 'All games done. Prize giving, lucky draw and group photo! 🏆';
   }
   const nb = document.getElementById('nextBox');
   nb.hidden = !next;
@@ -359,7 +360,7 @@ function renderKo() {
   const ko = document.getElementById('ko'); ko.textContent = '';
   MATCHES.filter((m) => !m.stage.startsWith('G')).forEach((m) => ko.append(matchEl(m)));
   const champ = document.getElementById('champ'); champ.textContent = '';
-  const w = resolve('W15');
+  const w = resolve('W19');
   if (w) { const c = el('div', 'champ', '🏆 Champions'); c.append(el('b', '', TEAMS[w])); champ.append(c); }
 }
 
