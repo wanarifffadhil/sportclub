@@ -80,7 +80,7 @@
   <header class="top">
     <span class="eyebrow">Live scores</span>
     <h1>Pickleball <span>Night</span> 2026</h1>
-    <p>Fri 18 Dec · TMIYC Pasir Gudang · 15-minute games</p>
+    <p>Fri 18 Dec · TMIYC Pasir Gudang · League · 7-minute games</p>
   </header>
 
   <div class="draft" id="draftBar">DRAFT – scores you type here are saved on this phone only.</div>
@@ -96,7 +96,7 @@
   </section>
 
   <section class="card">
-    <h2><span>Standings</span><small>Wins, then point difference</small></h2>
+    <h2><span>League table</span><small>Wins, then point difference</small></h2>
     <table>
       <thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>+/-</th></tr></thead>
       <tbody id="table"></tbody>
@@ -130,20 +130,25 @@ const TEAMS = {
   A: 'Khalis & wan',  B: 'Hada & Yuhanis', C: 'Isma & Fyqa',    D: 'Amin & DR1',
   E: 'FOZU & WANA',   F: 'Hanee & Fadh',   G: 'Syamil & Asrol', H: 'Hassif & Siti'
 };
-// [match no, start time, court, team 1, team 2]
+// League: every team plays every other team once (28 games, 7 each).
+// [match no, start time, court, team 1, team 2]. 7-minute games, 1 minute to change.
 const MATCHES = [
-  [1, '20:15', 'A', 'F', 'D'], [2, '20:15', 'B', 'H', 'B'],
-  [3, '20:30', 'A', 'A', 'E'], [4, '20:30', 'B', 'G', 'C'],
-  [5, '20:45', 'A', 'H', 'D'], [6, '20:45', 'B', 'B', 'C'],
-  [7, '21:00', 'A', 'G', 'E'],
-  [8, '21:15', 'A', 'A', 'F'],
-  [9, '21:30', 'A', 'B', 'G'],
-  [10, '21:45', 'A', 'C', 'F'],
-  [11, '22:00', 'A', 'D', 'E'], [12, '22:00', 'B', 'A', 'H'],
-  [13, '22:15', 'A', 'E', 'C'], [14, '22:15', 'B', 'F', 'B'],
-  [15, '22:30', 'A', 'A', 'D'], [16, '22:30', 'B', 'G', 'H']
+  [1, '20:10', 'A', 'B', 'D'], [2, '20:10', 'B', 'E', 'G'],
+  [3, '20:18', 'A', 'A', 'C'], [4, '20:18', 'B', 'F', 'H'],
+  [5, '20:26', 'A', 'D', 'E'], [6, '20:26', 'B', 'B', 'G'],
+  [7, '20:34', 'A', 'A', 'F'], [8, '20:34', 'B', 'C', 'H'],
+  [9, '20:42', 'A', 'B', 'E'], [10, '20:42', 'B', 'D', 'G'],
+  [11, '20:50', 'A', 'A', 'H'], [12, '20:50', 'B', 'C', 'F'],
+  [13, '20:58', 'A', 'B', 'H'], [14, '21:06', 'A', 'A', 'E'],
+  [15, '21:14', 'A', 'C', 'D'], [16, '21:22', 'A', 'F', 'G'],
+  [17, '21:30', 'A', 'A', 'B'], [18, '21:38', 'A', 'E', 'H'],
+  [19, '21:46', 'A', 'C', 'G'], [20, '21:54', 'A', 'D', 'F'],
+  [21, '22:02', 'A', 'G', 'H'], [22, '22:02', 'B', 'C', 'E'],
+  [23, '22:10', 'A', 'A', 'D'], [24, '22:10', 'B', 'B', 'F'],
+  [25, '22:18', 'A', 'B', 'C'], [26, '22:18', 'B', 'A', 'G'],
+  [27, '22:26', 'A', 'E', 'F'], [28, '22:26', 'B', 'D', 'H']
 ].map(([no, time, court, t1, t2]) => ({ no, time, court, t1, t2 }));
-const GAME_MIN = 15;
+const GAME_MIN = 8;   // slot length: 7 minutes play + 1 minute changeover
 const STORE = 'pickleball-scores-2026';
 
 /* ---------- time ---------- */
@@ -256,7 +261,7 @@ function renderNow() {
     MATCHES.filter((m) => m.time === live).forEach((m) => nowList.append(matchEl(m)));
   } else {
     document.getElementById('nowTitle').textContent = 'Now playing';
-    status.textContent = t < at(SLOTS[0]) ? 'Briefing and warm-up from 8:00 PM. First games at 8:15 PM.'
+    status.textContent = t < at(SLOTS[0]) ? 'Briefing and warm-up from 8:00 PM. First games at 8:10 PM.'
       : t < at('22:45') ? 'Changing courts…' : 'All games done. Lucky draw and group photo! 🎟️';
   }
   const nb = document.getElementById('nextBox');
