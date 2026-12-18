@@ -142,7 +142,7 @@
 <script>
 /* ====== SETTINGS ====== */
 // Leave empty for the draft (scores are typed on this page and kept on this phone).
-// To share live scores: publish the "Scores" tab of the RSVP sheet as CSV (Match, Team 1, Team 2; rows 1-16) and paste the link here.
+// To share live scores: publish ONLY the "Scores" tab of the RSVP sheet as CSV (File > Share > Publish to web) and paste the link here.
 const SCORES_CSV_URL = '';
 const EVENT_DAY = '2026-12-18';      // Malaysia time (+08:00)
 
@@ -193,11 +193,15 @@ function loadLocal() {
 }
 function saveLocal() { try { localStorage.setItem(STORE, JSON.stringify(scores)); } catch (x) {} }
 
+// "Scores" tab: Match | Time | Court | Stage | Team 1 | Score 1 | Score 2 | Team 2 (columns found by header name)
 function parseCsv(text) {
   const out = {};
-  text.split(/\r?\n/).forEach((line) => {
-    const c = line.split(',').map((v) => v.replace(/^"|"$/g, '').trim());
-    const no = parseInt(c[0], 10), a = parseInt(c[1], 10), b = parseInt(c[2], 10);
+  const lines = text.split(/\r?\n/).map((line) => line.split(',').map((v) => v.replace(/^"|"$/g, '').trim()));
+  const head = (lines[0] || []).map((h) => h.toLowerCase());
+  let i1 = head.indexOf('score 1'), i2 = head.indexOf('score 2');
+  if (i1 < 0 || i2 < 0) { i1 = 1; i2 = 2; }
+  lines.forEach((c) => {
+    const no = parseInt(c[0], 10), a = parseInt(c[i1], 10), b = parseInt(c[i2], 10);
     if (no >= 1 && no <= MATCHES.length && Number.isFinite(a) && Number.isFinite(b)) out[no] = [a, b];
   });
   return out;
