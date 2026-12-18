@@ -148,25 +148,25 @@ const SCORES_CSV_URL = '';
 const EVENT_DAY = '2026-12-18';      // Malaysia time (+08:00)
 
 const TEAMS = {
-  A: 'Khalis & wan',  B: 'Hassif & Siti', C: 'Isma & Fyqa',    D: 'Amin & DR1',
-  E: 'FOZU & WANA',   F: 'Hanee & Fadh',   G: 'Syamil & Asrol', H: 'Hada & Yuhanis',
+  A: 'Khalis & wan',  C: 'Isma & Fyqa',    D: 'Amin & DR1',
+  E: 'FOZU & WANA',   F: 'Hanee & Fadh',   G: 'Syamil & Hassif', H: 'Hada & ZALIFF',
   I: 'Mirani & Kamilia'
 };
-const GROUPS = { 1: ['A', 'B', 'D', 'G'], 2: ['C', 'E', 'F', 'H', 'I'] };
+const GROUPS = { 1: ['A', 'D', 'G'], 2: ['C', 'E', 'F', 'H', 'I'] };
 
 // [match no, start time, court, stage, team 1, team 2]
+// 18 Dec, live: Asrol and Siti absent. Hassif plays with Syamil, ZALIFF with Hada.
+// Hassif & Siti's games (3, 5, 13) are cancelled; numbers are kept so scores already typed stay on the right game.
 // Knockout sides: '1-1' = Group 1 winner, '2-2' = Group 2 runner-up, 'W17' = winner of game 17, 'L17' = loser of game 17.
 const MATCHES = [
   [1, '20:15', 'A', 'G1', 'A', 'G'], [2, '20:15', 'B', 'G2', 'C', 'I'],
-  [3, '20:27', 'A', 'G1', 'B', 'D'], [4, '20:27', 'B', 'G2', 'E', 'H'],
-  [5, '20:39', 'A', 'G1', 'A', 'B'], [6, '20:39', 'B', 'G2', 'F', 'I'],
+  [4, '20:27', 'B', 'G2', 'E', 'H'], [6, '20:39', 'B', 'G2', 'F', 'I'],
   [7, '20:51', 'A', 'G1', 'D', 'G'], [8, '21:03', 'A', 'G2', 'E', 'I'],
   [9, '21:15', 'A', 'G2', 'C', 'F'], [10, '21:27', 'A', 'G2', 'H', 'I'],
   [11, '21:39', 'A', 'G2', 'C', 'E'], [12, '21:51', 'A', 'G2', 'F', 'H'],
-  [13, '22:03', 'A', 'G1', 'B', 'G'], [14, '22:03', 'B', 'G1', 'A', 'D'],
-  [15, '22:15', 'A', 'G2', 'E', 'F'], [16, '22:15', 'B', 'G2', 'C', 'H'],
-  [17, '22:27', 'A', 'SF', '1-1', '2-2'], [18, '22:27', 'B', 'SF', '2-1', '1-2'],
-  [19, '22:39', 'A', 'F',  'W17', 'W18']
+  [14, '22:03', 'B', 'G1', 'A', 'D'], [15, '22:15', 'A', 'G2', 'E', 'F'],
+  [16, '22:15', 'B', 'G2', 'C', 'H'], [17, '22:27', 'A', 'SF', '1-1', '2-2'],
+  [18, '22:27', 'B', 'SF', '2-1', '1-2'], [19, '22:39', 'A', 'F',  'W17', 'W18']
 ].map(([no, time, court, stage, t1, t2]) => ({ no, time, court, stage, t1, t2 }));
 const STAGE_NAME = { G1: 'Group 1', G2: 'Group 2', SF: 'Semi-final', F: 'Final', '3P': '3rd place' };
 const GAME_MIN = 12;   // 11 minutes play + 1 minute to change
@@ -204,7 +204,7 @@ function parseCsv(text) {
   if (i1 < 0 || i2 < 0) { i1 = 1; i2 = 2; }
   lines.forEach((c) => {
     const no = parseInt(c[0], 10), a = parseInt(c[i1], 10), b = parseInt(c[i2], 10);
-    if (no >= 1 && no <= MATCHES.length && Number.isFinite(a) && Number.isFinite(b)) out[no] = [a, b];
+    if (VALID.has(no) && Number.isFinite(a) && Number.isFinite(b)) out[no] = [a, b];
   });
   return out;
 }
@@ -220,7 +220,8 @@ async function loadSheet() {
   render();
 }
 const has = (m) => Array.isArray(scores[m.no]) && scores[m.no].every(Number.isFinite);
-const byNo = (no) => MATCHES[no - 1];
+const byNo = (no) => MATCHES.find((m) => m.no === no);
+const VALID = new Set(MATCHES.map((m) => m.no));
 
 /* ---------- groups + knockout ---------- */
 function groupTable(g) {
