@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Scores – Pickleball Night | MSC &amp; CTSB</title>
+<meta name="description" content="Live schedule, scores and standings for the MSC &amp; CTSB Pickleball Night, 18 December 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#141a4a; --purple:#7b5cf0; --lilac:#e9e2ff; --soft:#f6f4ff;
+    --yellow:#f7d83a; --muted:#5b5f86; --white:#fff; --green:#1f8a4c;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0}
+  body{font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--navy);
+    background:radial-gradient(120% 80% at 50% 0%,#2a2f86 0%,var(--navy) 55%,#0c1033 100%) fixed;min-height:100vh}
+  .wrap{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+  .top{color:#fff;text-align:center;padding:6px 0 14px}
+  .eyebrow{display:inline-block;background:var(--yellow);color:var(--navy);font-weight:700;font-size:12px;letter-spacing:.08em;
+    text-transform:uppercase;border-radius:999px;padding:5px 12px}
+  h1{margin:10px 0 2px;font-size:26px;font-weight:800;line-height:1.15}
+  h1 span{color:var(--yellow)}
+  .top p{margin:0;color:#c9c6f2;font-size:13px}
+  .card{background:var(--white);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 14px 40px rgba(0,0,0,.3)}
+  h2{margin:0 0 10px;font-size:17px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  h2 small{font-size:12px;font-weight:500;color:var(--muted)}
+  .status{font-size:14px;color:var(--muted);margin:0 0 10px}
+
+  /* match */
+  .match{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:var(--soft);border-radius:14px;padding:10px 12px;margin-top:8px}
+  .match .court{grid-column:1/-1;display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .match .court b{color:var(--purple)}
+  .team{font-size:14px;font-weight:600;line-height:1.25;display:flex;align-items:center;gap:8px}
+  .team.right{justify-content:flex-end;text-align:right}
+  .team.win{color:var(--green)}
+  .badge{flex:none;width:24px;height:24px;border-radius:7px;background:var(--navy);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .score{font-size:22px;font-weight:800;min-width:74px;text-align:center;white-space:nowrap}
+  .score.none{font-size:13px;font-weight:600;color:var(--muted)}
+  .score input{width:44px;height:40px;font:inherit;font-size:18px;font-weight:700;text-align:center;border:2px solid var(--lilac);border-radius:10px;color:var(--navy)}
+  .score input:focus{outline:none;border-color:var(--purple)}
+  .live .match{background:#fff8d6;box-shadow:0 0 0 2px var(--yellow) inset}
+
+  /* schedule */
+  .slot{border-top:1px solid #ece9fb;padding-top:10px;margin-top:10px}
+  .slot:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .slot .time{font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center}
+  .tag{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--yellow);color:var(--navy)}
+  .tag.next{background:var(--lilac)}
+  .tag.done{background:#e3f4ea;color:var(--green)}
+  .note{font-size:12px;color:var(--muted);margin-top:6px}
+
+  /* standings */
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:center;padding:4px 2px}
+  th:nth-child(2){text-align:left}
+  td{padding:8px 2px;text-align:center;border-top:1px solid #ece9fb}
+  td.name{text-align:left;font-weight:600}
+  td.name .team{font-size:13px}
+  td.pos{font-weight:800;color:var(--purple);width:22px}
+  tr.lead td{background:#fff8d6}
+  td.diff{font-weight:700}
+
+  /* filter + keeper */
+  .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:0 0 4px;-webkit-overflow-scrolling:touch}
+  .chip{flex:none;border:2px solid var(--lilac);background:#fff;color:var(--navy);border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+  .chip[aria-pressed="true"]{background:var(--purple);border-color:var(--purple);color:#fff}
+  .keeper{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+  .btn{white-space:nowrap;flex:none;border:0;border-radius:12px;background:var(--purple);color:#fff;font:inherit;font-weight:700;font-size:14px;padding:10px 14px;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--purple);border:2px solid var(--purple)}
+  .draft{background:var(--yellow);color:var(--navy);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:600;text-align:center;margin-bottom:12px}
+  .foot{color:#c9c6f2;text-align:center;font-size:12px;margin-top:8px;line-height:1.6}
+  .foot a{color:#fff}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <span class="eyebrow">Live scores</span>
+    <h1>Pickleball <span>Night</span> 2026</h1>
+    <p>Fri 18 Dec · TMIYC Pasir Gudang · 15-minute games</p>
+  </header>
+
+  <div class="draft" id="draftBar">DRAFT – scores you type here are saved on this phone only.</div>
+
+  <section class="card" id="nowCard">
+    <h2><span id="nowTitle">Now playing</span><small id="clock"></small></h2>
+    <p class="status" id="nowStatus"></p>
+    <div id="nowList"></div>
+    <div id="nextBox" hidden>
+      <h2 style="margin-top:14px"><span>Up next</span><small id="nextTime"></small></h2>
+      <div id="nextList"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span>Standings</span><small>Wins, then point difference</small></h2>
+    <table>
+      <thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>+/-</th></tr></thead>
+      <tbody id="table"></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2><span>Schedule</span><small>Court A 8–11 PM · Court B 8–9, 10–11 PM</small></h2>
+    <div class="chips" id="chips" role="group" aria-label="Show games for one team"></div>
+    <div id="schedule"></div>
+  </section>
+
+  <section class="card" id="keeperCard">
+    <div class="keeper">
+      <span id="keeperText">Scorekeeper? Turn on to type scores.</span>
+      <button type="button" class="btn ghost" id="keeperBtn" aria-pressed="false">Edit scores</button>
+    </div>
+  </section>
+
+  <p class="foot">10:45 PM · Lucky draw and group photo 🎟️<br>Organised by MSC &amp; CTSB Sports Club</p>
+</main>
+
+<script>
+/* ====== SETTINGS ====== */
+// Leave empty for the draft (scores are typed on this page and kept on this phone).
+// To share live scores: publish the "Scores" tab of the RSVP sheet as CSV and paste the link here.
+const SCORES_CSV_URL = '';
+const EVENT_DAY = '2026-12-18';      // Malaysia time (+08:00)
+
+const TEAMS = {
+  A: 'Khalis & wan',  B: 'Hada & Yuhanis', C: 'Isma & Fyqa',    D: 'Amin & DR1',
+  E: 'FOZU & WANA',   F: 'Hanee & Fadh',   G: 'Syamil & Asrol', H: 'Hassif & Siti'
+};
+// [match no, start time, court, team 1, team 2]
+const MATCHES = [
+  [1, '20:15', 'A', 'F', 'D'], [2, '20:15', 'B', 'H', 'B'],
+  [3, '20:30', 'A', 'A', 'E'], [4, '20:30', 'B', 'G', 'C'],
+  [5, '20:45', 'A', 'H', 'D'], [6, '20:45', 'B', 'B', 'C'],
+  [7, '21:00', 'A', 'G', 'E'],
+  [8, '21:15', 'A', 'A', 'F'],
+  [9, '21:30', 'A', 'B', 'G'],
+  [10, '21:45', 'A', 'C', 'F'],
+  [11, '22:00', 'A', 'D', 'E'], [12, '22:00', 'B', 'A', 'H'],
+  [13, '22:15', 'A', 'E', 'C'], [14, '22:15', 'B', 'F', 'B'],
+  [15, '22:30', 'A', 'A', 'D'], [16, '22:30', 'B', 'G', 'H']
+].map(([no, time, court, t1, t2]) => ({ no, time, court, t1, t2 }));
+const GAME_MIN = 15;
+const STORE = 'pickleball-scores-2026';
+
+/* ---------- time ---------- */
+const at = (hhmm) => new Date(EVENT_DAY + 'T' + hhmm + ':00+08:00').getTime();
+function now() {
+  const q = new URLSearchParams(location.search).get('at');   // preview: ?at=21:20
+  return q && /^\d{1,2}:\d{2}$/.test(q) ? at(q.padStart(5, '0')) : Date.now();
+}
+function label(hhmm) {
+  let [h, m] = hhmm.split(':').map(Number);
+  return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM');
+}
+const SLOTS = [...new Set(MATCHES.map((m) => m.time))];
+
+/* ---------- scores ---------- */
+let scores = {};   // { matchNo: [s1, s2] }
+let keeper = false;
+let filter = '';
+
+function loadLocal() {
+  try { scores = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (x) { scores = {}; }
+}
+function saveLocal() { try { localStorage.setItem(STORE, JSON.stringify(scores)); } catch (x) {} }
+
+function parseCsv(text) {
+  // rows: Match, Team 1 score, Team 2 score (header row ignored)
+  const out = {};
+  text.split(/\r?\n/).forEach((line) => {
+    const c = line.split(',').map((v) => v.replace(/^"|"$/g, '').trim());
+    const no = parseInt(c[0], 10), a = parseInt(c[1], 10), b = parseInt(c[2], 10);
+    if (no >= 1 && no <= MATCHES.length && Number.isFinite(a) && Number.isFinite(b)) out[no] = [a, b];
+  });
+  return out;
+}
+let lastSync = '';
+async function loadSheet() {
+  try {
+    const r = await fetch(SCORES_CSV_URL + (SCORES_CSV_URL.includes('?') ? '&' : '?') + 't=' + Date.now());
+    if (!r.ok) throw new Error(r.status);
+    scores = parseCsv(await r.text());
+    lastSync = new Date().toLocaleTimeString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', hour: 'numeric', minute: '2-digit' });
+  } catch (x) { lastSync = 'offline – retrying'; }
+  document.getElementById('draftBar').textContent = 'Scores update from the committee every minute · last update ' + lastSync;
+  render();
+}
+const has = (m) => Array.isArray(scores[m.no]) && scores[m.no].every(Number.isFinite);
+
+/* ---------- render helpers ---------- */
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function teamEl(id, right, win) {
+  const t = el('div', 'team' + (right ? ' right' : '') + (win ? ' win' : ''));
+  const b = el('span', 'badge', id), n = el('span', '', TEAMS[id]);
+  right ? t.append(n, b) : t.append(b, n);
+  return t;
+}
+function matchEl(m) {
+  const box = el('div', 'match');
+  const c = el('div', 'court');
+  const cl = el('span'); cl.append('Court ', el('b', '', m.court));
+  c.append(cl, el('span', '', 'Game ' + m.no));
+  const s = has(m) ? scores[m.no] : null;
+  const mid = el('div', 'score' + (s || keeper ? '' : ' none'));
+  if (keeper) {
+    [0, 1].forEach((i) => {
+      const inp = document.createElement('input');
+      inp.type = 'number'; inp.inputMode = 'numeric'; inp.min = '0'; inp.max = '99';
+      inp.setAttribute('aria-label', 'Score for ' + TEAMS[i ? m.t2 : m.t1] + ', game ' + m.no);
+      inp.value = s && Number.isFinite(s[i]) ? s[i] : '';
+      inp.dataset.k = m.no + '-' + i;
+      inp.addEventListener('change', () => setScore(m.no, i, inp.value));
+      mid.append(inp);
+      if (!i) mid.append(' ');
+    });
+  } else {
+    mid.textContent = s ? s[0] + ' – ' + s[1] : 'vs';
+  }
+  box.append(c, teamEl(m.t1, false, s && s[0] > s[1]), mid, teamEl(m.t2, true, s && s[1] > s[0]));
+  return box;
+}
+function setScore(no, i, v) {
+  const cur = Array.isArray(scores[no]) ? scores[no].slice() : [NaN, NaN];
+  cur[i] = v === '' ? NaN : Math.max(0, Math.min(99, parseInt(v, 10)));
+  if (Number.isNaN(cur[0]) && Number.isNaN(cur[1])) delete scores[no]; else scores[no] = cur;
+  saveLocal(); renderStandings();
+  // the same game can show twice (Now/Next and Schedule): keep both boxes in step without rebuilding
+  document.querySelectorAll('input[data-k="' + no + '-' + i + '"]').forEach((x) => { x.value = Number.isFinite(cur[i]) ? cur[i] : ''; });
+}
+
+/* ---------- sections ---------- */
+function renderNow() {
+  const t = now();
+  const live = SLOTS.find((s) => t >= at(s) && t < at(s) + GAME_MIN * 60000);
+  const next = SLOTS.find((s) => at(s) > t);
+  const nowList = document.getElementById('nowList');
+  const card = document.getElementById('nowCard');
+  nowList.textContent = '';
+  card.classList.toggle('live', !!live);
+  document.getElementById('clock').textContent =
+    new Date(t).toLocaleTimeString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', hour: 'numeric', minute: '2-digit' });
+  const status = document.getElementById('nowStatus');
+  if (live) {
+    document.getElementById('nowTitle').textContent = 'Now playing · ' + label(live);
+    const mins = Math.ceil((at(live) + GAME_MIN * 60000 - t) / 60000);
+    status.textContent = mins + ' min left' + (MATCHES.filter((m) => m.time === live).length === 1 ? ' · Court B closed until 10:00 PM' : '');
+    MATCHES.filter((m) => m.time === live).forEach((m) => nowList.append(matchEl(m)));
+  } else {
+    document.getElementById('nowTitle').textContent = 'Now playing';
+    status.textContent = t < at(SLOTS[0]) ? 'Briefing and warm-up from 8:00 PM. First games at 8:15 PM.'
+      : t < at('22:45') ? 'Changing courts…' : 'All games done. Lucky draw and group photo! 🎟️';
+  }
+  const nb = document.getElementById('nextBox');
+  nb.hidden = !next;
+  if (next) {
+    document.getElementById('nextTime').textContent = label(next);
+    const nl = document.getElementById('nextList'); nl.textContent = '';
+    MATCHES.filter((m) => m.time === next).forEach((m) => nl.append(matchEl(m)));
+  }
+}
+
+function renderStandings() {
+  const rows = Object.keys(TEAMS).map((id) => ({ id, p: 0, w: 0, d: 0, l: 0, pf: 0, pa: 0 }));
+  const by = Object.fromEntries(rows.map((r) => [r.id, r]));
+  MATCHES.filter(has).forEach((m) => {
+    const [a, b] = scores[m.no], x = by[m.t1], y = by[m.t2];
+    x.p++; y.p++; x.pf += a; x.pa += b; y.pf += b; y.pa += a;
+    if (a > b) { x.w++; y.l++; } else if (b > a) { y.w++; x.l++; } else { x.d++; y.d++; }
+  });
+  rows.sort((p, q) => q.w - p.w || (q.pf - q.pa) - (p.pf - p.pa) || q.pf - p.pf || p.id.localeCompare(q.id));
+  const tb = document.getElementById('table'); tb.textContent = '';
+  const anyPlayed = rows.some((r) => r.p);
+  rows.forEach((r, i) => {
+    const tr = el('tr', anyPlayed && i === 0 ? 'lead' : '');
+    const name = el('td', 'name'); name.append(teamEl(r.id));
+    const diff = r.pf - r.pa;
+    tr.append(el('td', 'pos', String(i + 1)), name, el('td', '', String(r.p)), el('td', '', String(r.w)),
+      el('td', '', String(r.d)), el('td', '', String(r.l)), el('td', 'diff', (diff > 0 ? '+' : '') + diff));
+    tb.append(tr);
+  });
+}
+
+function renderChips() {
+  const box = document.getElementById('chips'); box.textContent = '';
+  [['', 'All games']].concat(Object.entries(TEAMS)).forEach(([id, name]) => {
+    const b = el('button', 'chip', id ? id + ' · ' + name : name);
+    b.type = 'button'; b.setAttribute('aria-pressed', String(filter === id));
+    b.addEventListener('click', () => { filter = id; renderChips(); renderSchedule(); });
+    box.append(b);
+  });
+}
+
+function renderSchedule() {
+  const t = now(), box = document.getElementById('schedule'); box.textContent = '';
+  SLOTS.forEach((s) => {
+    const ms = MATCHES.filter((m) => m.time === s && (!filter || m.t1 === filter || m.t2 === filter));
+    if (!ms.length) return;
+    const wrap = el('div', 'slot');
+    const head = el('div', 'time', label(s));
+    if (t >= at(s) && t < at(s) + GAME_MIN * 60000) head.append(el('span', 'tag', 'LIVE'));
+    else if (t >= at(s) + GAME_MIN * 60000) head.append(el('span', 'tag done', 'Done'));
+    else if (s === SLOTS.find((x) => at(x) > t)) head.append(el('span', 'tag next', 'Next'));
+    wrap.append(head);
+    ms.forEach((m) => wrap.append(matchEl(m)));
+    if (!filter && MATCHES.filter((m) => m.time === s).length === 1) wrap.append(el('div', 'note', 'Court B closed 9–10 PM'));
+    box.append(wrap);
+  });
+}
+
+function render() { renderNow(); renderStandings(); renderSchedule(); }
+
+/* ---------- start ---------- */
+const keeperBtn = document.getElementById('keeperBtn');
+keeperBtn.addEventListener('click', () => {
+  keeper = !keeper;
+  keeperBtn.setAttribute('aria-pressed', String(keeper));
+  keeperBtn.textContent = keeper ? 'Done editing' : 'Edit scores';
+  document.getElementById('keeperText').textContent = keeper ? 'Type the score when the whistle blows. Saved automatically.' : 'Scorekeeper? Turn on to type scores.';
+  render();
+});
+
+renderChips();
+if (SCORES_CSV_URL) {
+  document.getElementById('keeperCard').hidden = true;
+  document.getElementById('draftBar').textContent = 'Scores update from the committee sheet every minute.';
+  loadSheet(); setInterval(loadSheet, 60000);
+} else {
+  loadLocal(); render();
+}
+setInterval(() => {
+  if (keeper) document.getElementById('clock').textContent = new Date(now()).toLocaleTimeString('en-MY', { timeZone: 'Asia/Kuala_Lumpur', hour: 'numeric', minute: '2-digit' });
+  else render();   // do not rebuild while someone is typing scores
+}, 30000);
+</script>
+</body>
+</html>
