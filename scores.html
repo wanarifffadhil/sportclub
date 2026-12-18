@@ -87,6 +87,7 @@
   tr.q td.pos{color:var(--green)}
   .champ{background:linear-gradient(135deg,#fff7c7,#f7d83a);border-radius:16px;padding:14px;text-align:center;margin-bottom:10px}
   .champ b{display:block;font-size:22px;font-weight:800}
+  .champ .runner{margin:8px 0 0;font-size:15px;font-weight:600}
   .rule{font-size:12px;color:var(--muted);line-height:1.5;margin:10px 0 0}
 </style>
 </head>
@@ -165,11 +166,11 @@ const MATCHES = [
   [13, '22:03', 'A', 'G1', 'B', 'G'], [14, '22:03', 'B', 'G1', 'A', 'D'],
   [15, '22:15', 'A', 'G2', 'E', 'F'], [16, '22:15', 'B', 'G2', 'C', 'H'],
   [17, '22:27', 'A', 'SF', '1-1', '2-2'], [18, '22:27', 'B', 'SF', '2-1', '1-2'],
-  [19, '22:39', 'A', 'F',  'W17', 'W18'], [20, '22:39', 'B', '3P', 'L17', 'L18']
+  [19, '22:39', 'A', 'F',  'W17', 'W18']
 ].map(([no, time, court, stage, t1, t2]) => ({ no, time, court, stage, t1, t2 }));
 const STAGE_NAME = { G1: 'Group 1', G2: 'Group 2', SF: 'Semi-final', F: 'Final', '3P': '3rd place' };
 const GAME_MIN = 12;   // 11 minutes play + 1 minute to change
-const STORE = 'pickleball-scores-2026-ko20';
+const STORE = 'pickleball-scores-2026-ko19';
 
 /* ---------- time ---------- */
 const at = (hhmm) => new Date(EVENT_DAY + 'T' + hhmm + ':00+08:00').getTime();
@@ -318,7 +319,7 @@ function renderNow() {
     const ms = MATCHES.filter((m) => m.time === live);
     document.getElementById('nowTitle').textContent = 'Now playing · ' + label(live);
     const mins = Math.ceil((at(live) + GAME_MIN * 60000 - t) / 60000);
-    status.textContent = mins + ' min left' + (ms.length === 1 ? ' · Court B closed until 10:00 PM' : '');
+    status.textContent = mins + ' min left' + (ms.length === 1 && at(live) < at('22:00') ? ' · Court B closed until 10:00 PM' : '');
     ms.forEach((m) => nowList.append(matchEl(m)));
   } else {
     document.getElementById('nowTitle').textContent = 'Now playing';
@@ -361,7 +362,12 @@ function renderKo() {
   MATCHES.filter((m) => !m.stage.startsWith('G')).forEach((m) => ko.append(matchEl(m)));
   const champ = document.getElementById('champ'); champ.textContent = '';
   const w = resolve('W19');
-  if (w) { const c = el('div', 'champ', '🏆 Champions'); c.append(el('b', '', TEAMS[w])); champ.append(c); }
+  if (w) {
+    const c = el('div', 'champ', '🏆 Champions'); c.append(el('b', '', TEAMS[w]));
+    const r = resolve('L19');
+    if (r) c.append(el('p', 'runner', '🥈 Runner-up: ' + TEAMS[r]));
+    champ.append(c);
+  }
 }
 
 function renderChips() {
@@ -386,7 +392,7 @@ function renderSchedule() {
     else if (s === SLOTS.find((x) => at(x) > t)) head.append(el('span', 'tag next', 'Next'));
     wrap.append(head);
     ms.forEach((m) => wrap.append(matchEl(m)));
-    if (!filter && MATCHES.filter((m) => m.time === s).length === 1) wrap.append(el('div', 'note', 'Court B closed 9–10 PM'));
+    if (!filter && at(s) < at('22:00') && MATCHES.filter((m) => m.time === s).length === 1) wrap.append(el('div', 'note', 'Court B closed 9–10 PM'));
     box.append(wrap);
   });
 }
